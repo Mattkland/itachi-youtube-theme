@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Itachi YouTube Theme",
-  "version": "1.0.6",
+  "version": "1.0.7",
   "description": "Restyles YouTube with an Itachi Uchiha x early-2000s web aesthetic. Sharingan red, embers, and a dark Uchiha vibe.",
   "permissions": ["storage"],
   "content_scripts": [

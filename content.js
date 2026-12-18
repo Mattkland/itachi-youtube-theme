@@ -539,27 +539,31 @@
     // -- flying crows (fade in, cross the screen, fade out) --------
     // Inline SVG silhouette (no Unicode crow glyph exists), so it
     // renders identically in every engine and tints to the ink color.
+    // v1.0.7: proper bird silhouette (crows/ravens) with ANIMATED wings.
+    // Wings are separate <path>s with their own CSS flap keyframes.
+    // Bird faces RIGHT (flies right -> left naturally).
     const CROW_SVG =
-      '<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">' +
+      '<svg viewBox="0 0 120 80" width="100%" height="100%" aria-hidden="true">' +
       '<g fill="currentColor">' +
-      // raised far wing (upper-left, like the reference)
-      '<path d="M46 52 C42 40 44 28 54 16 C58 24 56 34 52 44 C50 48 48 50 46 52 Z"/>' +
-      // near wing (swept up-right)
-      '<path d="M52 52 C60 40 70 30 84 22 C88 26 86 32 80 38 C72 45 62 50 56 54 C54 55 53 54 52 52 Z"/>' +
-      // body + head
-      '<path d="M30 60 C24 54 22 46 26 40 C30 34 36 32 42 34 C46 36 50 40 52 46 C55 54 53 62 48 68 C42 74 34 74 28 68 C26 66 28 62 30 60 Z"/>' +
-      // beak (pointing down-left)
-      '<path d="M27 46 C20 48 14 54 12 62 C17 59 22 57 27 56 C30 55 31 52 29 49 Z"/>' +
-      // tail feathers
-      '<path d="M46 70 C54 74 62 74 70 70 C66 78 58 82 50 80 C46 78 44 74 46 70 Z"/>' +
-      '<path d="M44 72 C50 80 52 88 50 94 C47 88 45 82 44 76 Z"/>' +
-      // legs + feet (hanging, like the reference)
-      '<path d="M40 72 C40 80 41 86 44 90 C45 84 45 78 45 72 Z"/>' +
-      '<path d="M47 73 C49 80 53 85 59 87 C55 82 51 78 49 73 Z"/>' +
+      // tail feathers (streaming back from rear of body)
+      '<path d="M18 40 C10 36 4 38 2 44 C6 46 12 46 18 44 Z"/>' +
+      '<path d="M18 42 C8 42 2 46 0 52 C6 52 12 50 18 47 Z"/>' +
+      '<path d="M18 44 C12 48 10 54 12 58 C16 54 18 50 20 46 Z"/>' +
+      // body (elongated, sleek raven shape) + head + beak (facing right)
+      '<path d="M22 40 C28 34 38 30 50 30 C62 30 72 34 78 38 C82 40 84 42 84 44 C84 46 82 48 78 50 C72 54 62 56 50 56 C38 56 28 52 22 46 C20 44 20 42 22 40 Z"/>' +
+      // head (round, connected to body)
+      '<circle cx="82" cy="40" r="9"/>' +
+      // beak (pointing right, slightly hooked — raven beak)
+      '<path d="M90 38 L102 40 L104 42 L90 43 C88 42 88 39 90 38 Z"/>' +
+      '<path d="M90 43 L100 44 L102 46 L90 45 C89 45 89 44 90 43 Z"/>' +
+      // far wing (behind body, slightly smaller, animated)
+      '<path class="psw-crow-wing-far" d="M50 32 C44 22 36 10 28 2 C34 8 40 16 44 24 C46 28 48 30 50 32 Z"/>' +
+      // near wing (in front, larger, animated — the main flap)
+      '<path class="psw-crow-wing-near" d="M54 32 C50 20 46 8 38 0 C46 6 54 14 58 24 C60 28 58 30 54 32 Z"/>' +
       '</g>' +
       // Sharingan eye (red, on the head)
-      '<circle cx="33" cy="45" r="2.7" fill="#ff1e1e"/>' +
-      '<circle cx="33" cy="45" r="1.1" fill="#3a0000"/>' +
+      '<circle cx="84" cy="38" r="2.2" fill="#ff1e1e"/>' +
+      '<circle cx="84" cy="38" r="0.9" fill="#3a0000"/>' +
       '</svg>';
     const CROW_COUNT = 7;
     for (let i = 0; i < CROW_COUNT; i++) {
@@ -567,17 +571,19 @@
       c.className = 'psw-crow';
       c.innerHTML = CROW_SVG;
       c.setAttribute('aria-hidden', 'true');
-      const w = 40 + Math.random() * 40;               // 40–80px (square viewBox)
+      const w = 44 + Math.random() * 36;               // 44–80px wide
+      const h = w * 0.67;                               // 120:80 aspect ratio
       const top = 4 + Math.random() * 60;              // upper 2/3 of screen
-      const dur = 9 + Math.random() * 10;              // 9–19s to cross
-      const delay = Math.random() * 12;                // stagger the flock
+      const dur = 10 + Math.random() * 10;             // 10–20s to cross
+      const delay = Math.random() * 14;                // stagger the flock
+      const flapSpeed = (0.35 + Math.random() * 0.3);  // 0.35–0.65s per flap
       c.style.width = w.toFixed(1) + 'px';
-      c.style.height = w.toFixed(1) + 'px';            // viewBox is 100x100
+      c.style.height = h.toFixed(1) + 'px';            // viewBox is 120x80
       c.style.top = top.toFixed(2) + '%';
       c.style.animationDuration = dur.toFixed(2) + 's';
       c.style.animationDelay = delay.toFixed(2) + 's';
-      // a few fly the other way so the flock feels less mechanical
-      if (Math.random() < 0.3) c.classList.add('psw-crow--rtl');
+      // per-crow wing-flap speed (CSS custom prop)
+      c.style.setProperty('--flap-speed', flapSpeed.toFixed(2) + 's');
       decor.appendChild(c);
     }
 

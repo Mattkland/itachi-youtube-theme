@@ -259,15 +259,16 @@ ytd-feed-filter-panel-renderer,
   overflow: hidden;
 }
 
-/* flying crows: fade in at the left, drift up-right, fade out.
-   The span holds an inline SVG (fill: currentColor), so `color`
-   tints the bird; drop-shadow gives it depth over the key art. */
+/* flying crows (v1.0.7): proper bird silhouette, fly RIGHT -> LEFT.
+   The span animates position (translateX only). The SVG inside is
+   flipped via CSS so the bird faces left. Wings flap via their own
+   keyframes. Clean separation = no transform conflicts. */
 .psw-crow {
   position: absolute;
-  left: -8vw;
+  left: 0;
   top: 0;
   opacity: 0;
-  color: #0a0a0a; /* ink black silhouette */
+  color: #0a0a0a;
   display: block;
   overflow: visible;
   will-change: transform, opacity;
@@ -275,34 +276,46 @@ ytd-feed-filter-panel-renderer,
   filter:
     drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5))
     drop-shadow(0 0 1px rgba(224, 26, 26, 0.45));
-  animation-name: psw-crow-fly;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  animation-fill-mode: both;
+  animation: psw-crow-fly linear infinite both;
 }
-/* ~30% of the flock flies the other way (right -> left) */
-.psw-crow--rtl {
+/* The SVG inside the crow span: flip it so the bird faces LEFT */
+.psw-crow svg {
   transform: scaleX(-1);
-  animation-name: psw-crow-fly-rtl;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-@keyframes psw-crow-fly {
-  0%   { transform: translate(0, 0) rotate(0deg) scaleX(1);          opacity: 0; }
-  8%   { opacity: 0.92; }
-  22%  { transform: translate(20vw, -2vh) rotate(-7deg); }
-  42%  { transform: translate(42vw, 3vh)  rotate(6deg);  opacity: 0.92; }
-  60%  { transform: translate(64vw, -3vh) rotate(-5deg); }
-  82%  { transform: translate(88vw, 2vh)  rotate(7deg);  opacity: 0.92; }
-  100% { transform: translate(118vw, -2vh) rotate(0deg); opacity: 0; }
+/* ---- wing flap animation ---- */
+.psw-crow-wing-near {
+  transform-origin: 45% 40%;
+  animation: psw-crow-flap-near var(--flap-speed, 0.5s) ease-in-out infinite alternate;
 }
-@keyframes psw-crow-fly-rtl {
-  0%   { transform: translate(0, 0) rotate(0deg) scaleX(-1);          opacity: 0; }
-  8%   { opacity: 0.92; }
-  22%  { transform: translate(-20vw, -2vh) rotate(7deg)  scaleX(-1); }
-  42%  { transform: translate(-42vw, 3vh)  rotate(-6deg) scaleX(-1); opacity: 0.92; }
-  60%  { transform: translate(-64vw, -3vh) rotate(5deg)  scaleX(-1); }
-  82%  { transform: translate(-88vw, 2vh)  rotate(-7deg) scaleX(-1); opacity: 0.92; }
-  100% { transform: translate(-118vw, -2vh) rotate(0deg) scaleX(-1); opacity: 0; }
+.psw-crow-wing-far {
+  transform-origin: 42% 40%;
+  animation: psw-crow-flap-far var(--flap-speed, 0.5s) ease-in-out infinite alternate;
+  opacity: 0.75;
+}
+
+@keyframes psw-crow-flap-near {
+  0%   { transform: rotate(14deg);  }
+  100% { transform: rotate(-40deg); }
+}
+@keyframes psw-crow-flap-far {
+  0%   { transform: rotate(9deg);   }
+  100% { transform: rotate(-30deg); }
+}
+
+/* ---- flight path: right edge -> left edge, gentle bob ----
+   Simple translateX from 100vw to -10vw (crosses full screen leftward). */
+@keyframes psw-crow-fly {
+  0%   { transform: translateX(100vw) translateY(0);        opacity: 0; }
+  5%   { opacity: 0.92; }
+  15%  { transform: translateX(78vw)  translateY(-2vh);     opacity: 0.92; }
+  35%  { transform: translateX(55vw)  translateY(1.5vh);    opacity: 0.92; }
+  55%  { transform: translateX(32vw)  translateY(-1.5vh);   opacity: 0.92; }
+  75%  { transform: translateX(12vw)  translateY(2vh);      opacity: 0.92; }
+  100% { transform: translateX(-10vw) translateY(0);        opacity: 0; }
 }
 
 /* ---------------- dark mode: Uchiha palette ----------------------- */
