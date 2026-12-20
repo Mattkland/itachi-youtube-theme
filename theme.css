@@ -259,10 +259,10 @@ ytd-feed-filter-panel-renderer,
   overflow: hidden;
 }
 
-/* flying crows (v1.0.7): proper bird silhouette, fly RIGHT -> LEFT.
-   The span animates position (translateX only). The SVG inside is
-   flipped via CSS so the bird faces left. Wings flap via their own
-   keyframes. Clean separation = no transform conflicts. */
+/* flying crows v1.0.8: ANIME-STYLED, 2.5D DEPTH.
+   3 depth planes (far/mid/near) with parallax speed + size + blur.
+   Angular swept-back wings, layered feathers, Sharingan eye.
+   Float trailing feathers for anime particle effect. */
 .psw-crow {
   position: absolute;
   left: 0;
@@ -273,9 +273,6 @@ ytd-feed-filter-panel-renderer,
   overflow: visible;
   will-change: transform, opacity;
   pointer-events: none;
-  filter:
-    drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5))
-    drop-shadow(0 0 1px rgba(224, 26, 26, 0.45));
   animation: psw-crow-fly linear infinite both;
 }
 /* The SVG inside the crow span: flip it so the bird faces LEFT */
@@ -284,38 +281,75 @@ ytd-feed-filter-panel-renderer,
   display: block;
   width: 100%;
   height: 100%;
+  overflow: visible;
 }
 
-/* ---- wing flap animation ---- */
+/* ---- 2.5D depth layer overrides ---- */
+.psw-crow-far  { z-index: 1; }
+.psw-crow-mid  { z-index: 2; }
+.psw-crow-near { z-index: 3; }
+
+/* ---- anime wing flap: more dramatic, angular sweep ---- */
 .psw-crow-wing-near {
-  transform-origin: 45% 40%;
-  animation: psw-crow-flap-near var(--flap-speed, 0.5s) ease-in-out infinite alternate;
+  transform-origin: 42% 35%;
+  transform-box: fill-box;
+  animation: psw-crow-flap-near var(--flap-speed, 0.5s) cubic-bezier(0.4, 0, 0.6, 1) infinite alternate;
 }
 .psw-crow-wing-far {
-  transform-origin: 42% 40%;
-  animation: psw-crow-flap-far var(--flap-speed, 0.5s) ease-in-out infinite alternate;
-  opacity: 0.75;
+  transform-origin: 38% 38%;
+  transform-box: fill-box;
+  animation: psw-crow-flap-far var(--flap-speed, 0.5s) cubic-bezier(0.4, 0, 0.6, 1) infinite alternate;
 }
 
+/* Anime wing flap: wide angular sweep with a sharp "snap" at the bottom */
 @keyframes psw-crow-flap-near {
-  0%   { transform: rotate(14deg);  }
-  100% { transform: rotate(-40deg); }
+  0%   { transform: rotate(18deg) scaleY(0.95); }
+  50%  { transform: rotate(-8deg) scaleY(1.0); }
+  100% { transform: rotate(-48deg) scaleY(1.08); }
 }
 @keyframes psw-crow-flap-far {
-  0%   { transform: rotate(9deg);   }
-  100% { transform: rotate(-30deg); }
+  0%   { transform: rotate(12deg) scaleY(0.92); }
+  50%  { transform: rotate(-5deg) scaleY(0.98); }
+  100% { transform: rotate(-35deg) scaleY(1.05); }
 }
 
-/* ---- flight path: right edge -> left edge, gentle bob ----
-   Simple translateX from 100vw to -10vw (crosses full screen leftward). */
+/* ---- floating feather particles (anime trailing effect) ---- */
+.psw-crow-feather {
+  animation: psw-crow-feather-drift 3s ease-in-out infinite;
+  transform-box: fill-box;
+}
+.psw-crow-feather-2 {
+  animation-delay: -0.8s;
+  animation-duration: 3.5s;
+}
+.psw-crow-feather-3 {
+  animation-delay: -1.6s;
+  animation-duration: 4s;
+}
+.psw-crow-feather-4 {
+  animation-delay: -2.4s;
+  animation-duration: 3.2s;
+}
+
+@keyframes psw-crow-feather-drift {
+  0%   { transform: translate(0, 0) rotate(0deg);       opacity: 0.3; }
+  25%  { transform: translate(-8px, 4px) rotate(-15deg); opacity: 0.25; }
+  50%  { transform: translate(-18px, 10px) rotate(-30deg); opacity: 0.15; }
+  75%  { transform: translate(-30px, 18px) rotate(-50deg); opacity: 0.08; }
+  100% { transform: translate(-44px, 28px) rotate(-70deg); opacity: 0; }
+}
+
+/* ---- flight path: right edge -> left edge, anime swoop ----
+   Gentle sine-wave bob with a slight dive at the end. */
 @keyframes psw-crow-fly {
-  0%   { transform: translateX(100vw) translateY(0);        opacity: 0; }
-  5%   { opacity: 0.92; }
-  15%  { transform: translateX(78vw)  translateY(-2vh);     opacity: 0.92; }
-  35%  { transform: translateX(55vw)  translateY(1.5vh);    opacity: 0.92; }
-  55%  { transform: translateX(32vw)  translateY(-1.5vh);   opacity: 0.92; }
-  75%  { transform: translateX(12vw)  translateY(2vh);      opacity: 0.92; }
-  100% { transform: translateX(-10vw) translateY(0);        opacity: 0; }
+  0%   { transform: translateX(105vw) translateY(0)        scale(1);   opacity: 0; }
+  4%   { opacity: 0.92; }
+  12%  { transform: translateX(82vw)  translateY(-2.5vh)   scale(1);   opacity: 0.92; }
+  28%  { transform: translateX(58vw)  translateY(1.8vh)    scale(1);   opacity: 0.92; }
+  46%  { transform: translateX(36vw)  translateY(-2vh)     scale(1);   opacity: 0.92; }
+  64%  { transform: translateX(16vw)  translateY(2.5vh)    scale(1);   opacity: 0.92; }
+  82%  { transform: translateX(-2vw)  translateY(-1vh)     scale(0.98); opacity: 0.6; }
+  100% { transform: translateX(-12vw) translateY(1vh)      scale(0.95); opacity: 0; }
 }
 
 /* ---------------- dark mode: Uchiha palette ----------------------- */

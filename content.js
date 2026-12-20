@@ -536,55 +536,167 @@
     decor = document.createElement('div');
     decor.id = DECOR_ID;
 
-    // -- flying crows (fade in, cross the screen, fade out) --------
-    // Inline SVG silhouette (no Unicode crow glyph exists), so it
-    // renders identically in every engine and tints to the ink color.
-    // v1.0.7: proper bird silhouette (crows/ravens) with ANIMATED wings.
-    // Wings are separate <path>s with their own CSS flap keyframes.
-    // Bird faces RIGHT (flies right -> left naturally).
+    // -- flying crows v1.0.8: ANIME-STYLED, 2.5D DEPTH ----------
+    // Layered SVG with 3 depth planes (far / mid / near) for 2.5D parallax.
+    // Anime aesthetic: angular swept-back wings, layered feather groups,
+    // sharp beak, red Sharingan eye, trailing feather particles.
+    // Bird faces RIGHT (CSS flips it to face LEFT for right→left flight).
+
+    // --- Anime crow SVG (viewBox 0 0 200 160) ---
+    // Structure: far wing → tail feathers → body → head → beak → near wing → eye
     const CROW_SVG =
-      '<svg viewBox="0 0 120 80" width="100%" height="100%" aria-hidden="true">' +
-      '<g fill="currentColor">' +
-      // tail feathers (streaming back from rear of body)
-      '<path d="M18 40 C10 36 4 38 2 44 C6 46 12 46 18 44 Z"/>' +
-      '<path d="M18 42 C8 42 2 46 0 52 C6 52 12 50 18 47 Z"/>' +
-      '<path d="M18 44 C12 48 10 54 12 58 C16 54 18 50 20 46 Z"/>' +
-      // body (elongated, sleek raven shape) + head + beak (facing right)
-      '<path d="M22 40 C28 34 38 30 50 30 C62 30 72 34 78 38 C82 40 84 42 84 44 C84 46 82 48 78 50 C72 54 62 56 50 56 C38 56 28 52 22 46 C20 44 20 42 22 40 Z"/>' +
-      // head (round, connected to body)
-      '<circle cx="82" cy="40" r="9"/>' +
-      // beak (pointing right, slightly hooked — raven beak)
-      '<path d="M90 38 L102 40 L104 42 L90 43 C88 42 88 39 90 38 Z"/>' +
-      '<path d="M90 43 L100 44 L102 46 L90 45 C89 45 89 44 90 43 Z"/>' +
-      // far wing (behind body, slightly smaller, animated)
-      '<path class="psw-crow-wing-far" d="M50 32 C44 22 36 10 28 2 C34 8 40 16 44 24 C46 28 48 30 50 32 Z"/>' +
-      // near wing (in front, larger, animated — the main flap)
-      '<path class="psw-crow-wing-near" d="M54 32 C50 20 46 8 38 0 C46 6 54 14 58 24 C60 28 58 30 54 32 Z"/>' +
+      '<svg viewBox="0 0 200 160" width="100%" height="100%" aria-hidden="true">' +
+
+      // ===== FAR WING (behind body, darker, 2.5D depth) =====
+      '<g class="psw-crow-wing-far" fill="currentColor" opacity="0.45">' +
+      // primary feathers (swept back, angular anime style)
+      '<path d="M72 58 C60 42 48 26 36 14 C42 22 50 34 58 44 C62 50 68 56 72 58 Z"/>' +
+      '<path d="M72 58 C64 40 56 22 48 8 C54 18 62 32 68 44 C70 50 72 54 72 58 Z"/>' +
+      // coverts (smaller feathers above primaries)
+      '<path d="M74 56 C66 44 58 32 52 20 C58 28 66 40 72 50 Z"/>' +
+      // wingtip streamers (long, thin, anime flair)
+      '<path d="M36 14 C30 8 24 4 18 2 C26 4 32 10 36 14 Z"/>' +
+      '<path d="M48 8 C42 2 36 -2 30 -4 C38 -2 44 4 48 8 Z"/>' +
       '</g>' +
-      // Sharingan eye (red, on the head)
-      '<circle cx="84" cy="38" r="2.2" fill="#ff1e1e"/>' +
-      '<circle cx="84" cy="38" r="0.9" fill="#3a0000"/>' +
+
+      // ===== TAIL FEATHERS (layered, streaming back) =====
+      '<g fill="currentColor">' +
+      // outer tail (widest, darkest)
+      '<path d="M28 72 C18 68 8 70 2 76 C8 78 18 78 28 76 Z" opacity="0.7"/>' +
+      // mid tail
+      '<path d="M30 74 C20 74 12 78 8 84 C14 84 22 82 30 80 Z" opacity="0.8"/>' +
+      // inner tail (closest to body)
+      '<path d="M32 76 C24 78 18 84 16 90 C22 88 28 84 32 80 Z" opacity="0.9"/>' +
+      // tail tip accent (sharp point)
+      '<path d="M2 76 C0 78 0 82 2 84 C4 82 4 78 2 76 Z" opacity="0.5"/>' +
+      '</g>' +
+
+      // ===== BODY (sleek, angular anime raven) =====
+      '<g fill="currentColor">' +
+      // main body (elongated, tapered)
+      '<path d="M30 68 C38 58 52 50 70 48 C88 46 104 50 116 56 C124 60 128 64 128 68 C128 72 124 76 116 80 C104 86 88 88 70 86 C52 84 38 78 30 72 Z"/>' +
+      // chest/belly (lighter shade for 2.5D volume)
+      '<path d="M42 72 C50 66 64 62 80 62 C92 62 102 66 108 70 C108 74 102 78 92 80 C78 82 60 80 48 76 Z" opacity="0.85"/>' +
+      // back highlight (subtle ridge)
+      '<path d="M50 56 C60 50 76 46 92 48 C82 50 68 54 56 58 Z" opacity="0.3"/>' +
+      '</g>' +
+
+      // ===== HEAD (angular, anime proportions — slightly larger than realistic) =====
+      '<g fill="currentColor">' +
+      // skull (rounded but with angular cheek)
+      '<path d="M118 56 C124 50 132 48 140 50 C148 52 152 58 150 64 C148 70 142 74 134 74 C126 74 120 70 118 64 Z"/>' +
+      // cheek/jaw (angular anime jawline)
+      '<path d="M134 74 C138 76 142 78 144 80 C140 80 136 78 132 76 Z"/>' +
+      // neck connection
+      '<path d="M116 58 C118 62 120 66 122 70 C120 66 118 62 116 58 Z" opacity="0.6"/>' +
+      '</g>' +
+
+      // ===== BEAK (sharp, hooked — anime raven) =====
+      '<g fill="currentColor">' +
+      // upper beak (long, pointed, slight hook)
+      '<path d="M148 58 L172 62 L176 64 L172 66 L150 64 C148 62 148 60 148 58 Z"/>' +
+      // beak hook (tip curves down)
+      '<path d="M172 62 L178 64 L180 68 L176 66 L172 64 Z"/>' +
+      // lower beak (shorter)
+      '<path d="M150 66 L168 68 L170 70 L152 70 C150 70 148 68 150 66 Z" opacity="0.8"/>' +
+      // beak line (mouth split)
+      '<path d="M148 62 L172 64 L172 65 L148 63 Z" opacity="0.3"/>' +
+      '</g>' +
+
+      // ===== NEAR WING (in front, larger, most detailed — main flap) =====
+      '<g class="psw-crow-wing-near" fill="currentColor">' +
+      // primary feathers (long, angular, swept back — anime style)
+      '<path d="M82 52 C72 36 62 20 50 6 C56 16 66 30 74 42 C78 48 80 50 82 52 Z"/>' +
+      '<path d="M82 52 C74 34 68 18 60 4 C66 14 74 28 80 42 C82 48 82 50 82 52 Z" opacity="0.9"/>' +
+      '<path d="M84 52 C78 32 74 14 68 0 C74 12 80 26 84 40 Z" opacity="0.8"/>' +
+      // secondaries (medium feathers)
+      '<path d="M84 54 C78 40 74 26 70 14 C76 24 82 38 86 50 Z" opacity="0.85"/>' +
+      '<path d="M86 54 C82 38 80 24 78 12 C82 22 86 36 88 50 Z" opacity="0.7"/>' +
+      // coverts (small feathers at wing base)
+      '<path d="M86 54 C84 46 82 38 82 30 C84 38 86 46 88 52 Z" opacity="0.6"/>' +
+      // wingtip streamers (long, thin, dramatic anime flair)
+      '<path d="M50 6 C44 0 38 -6 32 -10 C40 -6 46 0 50 6 Z" opacity="0.5"/>' +
+      '<path d="M60 4 C54 -4 50 -10 46 -16 C52 -10 56 -4 60 4 Z" opacity="0.4"/>' +
+      '<path d="M68 0 C64 -8 62 -14 60 -20 C64 -14 66 -8 68 0 Z" opacity="0.3"/>' +
+      '</g>' +
+
+      // ===== SHARINGAN EYE (red, anime-style with tomoe) =====
+      '<g>' +
+      // eye white (small, fierce)
+      '<ellipse cx="140" cy="58" rx="4.5" ry="3.5" fill="#1a0000"/>' +
+      // iris (red)
+      '<circle cx="141" cy="58" r="3" fill="#ff1e1e"/>' +
+      // iris ring (darker red)
+      '<circle cx="141" cy="58" r="3" fill="none" stroke="#cc0000" stroke-width="0.5"/>' +
+      // pupil (black)
+      '<circle cx="141" cy="58" r="1.2" fill="#0a0000"/>' +
+      // tomoe (3 comma-shaped marks — Sharingan)
+      '<path d="M141 55.5 C142 54.5 143 55 142.5 56 C142 55.5 141.5 55.5 141 55.5 Z" fill="#0a0000"/>' +
+      '<path d="M138.8 59.5 C138 60.5 138.5 61.5 139.5 61 C139 60.5 139 60 138.8 59.5 Z" fill="#0a0000"/>' +
+      '<path d="M143.2 59.5 C144 60.5 143.5 61.5 142.5 61 C143 60.5 143 60 143.2 59.5 Z" fill="#0a0000"/>' +
+      // eye glow (subtle red aura)
+      '<circle cx="141" cy="58" r="5" fill="none" stroke="#ff1e1e" stroke-width="0.3" opacity="0.4"/>' +
+      '</g>' +
+
+      // ===== FLOATING FEATHERS (trailing particles, 2.5D depth) =====
+      '<g class="psw-crow-feathers">' +
+      // feather 1 (far, small, high)
+      '<path class="psw-crow-feather" d="M20 20 C18 16 14 14 12 16 C14 18 16 20 20 20 Z" fill="currentColor" opacity="0.3"/>' +
+      // feather 2 (mid, medium)
+      '<path class="psw-crow-feather psw-crow-feather-2" d="M12 90 C10 86 6 84 4 86 C6 88 8 90 12 90 Z" fill="currentColor" opacity="0.25"/>' +
+      // feather 3 (near, small, low)
+      '<path class="psw-crow-feather psw-crow-feather-3" d="M28 110 C26 108 24 106 22 108 C24 110 26 110 28 110 Z" fill="currentColor" opacity="0.2"/>' +
+      // feather 4 (far, tiny, upper right)
+      '<path class="psw-crow-feather psw-crow-feather-4" d="M160 16 C158 14 156 12 154 14 C156 16 158 16 160 16 Z" fill="currentColor" opacity="0.2"/>' +
+      '</g>' +
+
       '</svg>';
-    const CROW_COUNT = 7;
-    for (let i = 0; i < CROW_COUNT; i++) {
-      const c = document.createElement('span');
-      c.className = 'psw-crow';
-      c.innerHTML = CROW_SVG;
-      c.setAttribute('aria-hidden', 'true');
-      const w = 44 + Math.random() * 36;               // 44–80px wide
-      const h = w * 0.67;                               // 120:80 aspect ratio
-      const top = 4 + Math.random() * 60;              // upper 2/3 of screen
-      const dur = 10 + Math.random() * 10;             // 10–20s to cross
-      const delay = Math.random() * 14;                // stagger the flock
-      const flapSpeed = (0.35 + Math.random() * 0.3);  // 0.35–0.65s per flap
-      c.style.width = w.toFixed(1) + 'px';
-      c.style.height = h.toFixed(1) + 'px';            // viewBox is 120x80
-      c.style.top = top.toFixed(2) + '%';
-      c.style.animationDuration = dur.toFixed(2) + 's';
-      c.style.animationDelay = delay.toFixed(2) + 's';
-      // per-crow wing-flap speed (CSS custom prop)
-      c.style.setProperty('--flap-speed', flapSpeed.toFixed(2) + 's');
-      decor.appendChild(c);
+
+    // --- 2.5D depth layers: far / mid / near ---
+    // Far crows: smaller, more transparent, slower (parallax depth)
+    // Mid crows: medium size, normal opacity, normal speed
+    // Near crows: larger, more opaque, faster (closer to viewer)
+    const CROW_LAYERS = [
+      // { count, sizeMin, sizeMax, opacity, speedMult, topRange }
+      { count: 3, sizeMin: 36, sizeMax: 52, opacity: 0.35, speedMult: 1.3, topMin: 2, topMax: 28 },   // FAR
+      { count: 3, sizeMin: 52, sizeMax: 72, opacity: 0.65, speedMult: 1.0, topMin: 8, topMax: 55 },   // MID
+      { count: 2, sizeMin: 72, sizeMax: 96, opacity: 0.90, speedMult: 0.75, topMin: 12, topMax: 65 },  // NEAR
+    ];
+
+    let crowIdx = 0;
+    for (const layer of CROW_LAYERS) {
+      for (let i = 0; i < layer.count; i++) {
+        const c = document.createElement('span');
+        c.className = 'psw-crow psw-crow-' + (layer.speedMult > 1.1 ? 'far' : layer.speedMult < 0.9 ? 'near' : 'mid');
+        c.innerHTML = CROW_SVG;
+        c.setAttribute('aria-hidden', 'true');
+
+        const w = layer.sizeMin + Math.random() * (layer.sizeMax - layer.sizeMin);
+        const h = w * 0.8;  // 200:160 aspect ratio
+        const top = layer.topMin + Math.random() * (layer.topMax - layer.topMin);
+        const baseDur = 10 + Math.random() * 10;
+        const dur = baseDur * layer.speedMult;
+        const delay = Math.random() * 14;
+        const flapSpeed = (0.3 + Math.random() * 0.35);
+
+        c.style.width = w.toFixed(1) + 'px';
+        c.style.height = h.toFixed(1) + 'px';
+        c.style.top = top.toFixed(2) + '%';
+        c.style.opacity = layer.opacity;
+        c.style.animationDuration = dur.toFixed(2) + 's';
+        c.style.animationDelay = delay.toFixed(2) + 's';
+        c.style.setProperty('--flap-speed', flapSpeed.toFixed(2) + 's');
+        // 2.5D: far crows get a subtle blur for depth-of-field
+        if (layer.speedMult > 1.1) {
+          c.style.filter = 'blur(0.5px) drop-shadow(0 1px 2px rgba(0,0,0,0.4))';
+        } else if (layer.speedMult < 0.9) {
+          c.style.filter = 'drop-shadow(0 3px 5px rgba(0,0,0,0.6)) drop-shadow(0 0 2px rgba(224,26,26,0.5))';
+        } else {
+          c.style.filter = 'drop-shadow(0 2px 3px rgba(0,0,0,0.5)) drop-shadow(0 0 1px rgba(224,26,26,0.4))';
+        }
+        decor.appendChild(c);
+        crowIdx++;
+      }
     }
 
     document.body.appendChild(decor);
