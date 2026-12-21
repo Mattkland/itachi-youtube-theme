@@ -545,109 +545,114 @@
     // --- Anime crow SVG (viewBox 0 0 200 160) ---
     // Structure: far wing → tail feathers → body → head → beak → near wing → eye
     const CROW_SVG =
-      '<svg viewBox="0 0 200 160" width="100%" height="100%" aria-hidden="true">' +
+      '<svg viewBox="0 0 200 170" width="100%" height="100%" aria-hidden="true">' +
 
-      // ===== FAR WING (behind body, darker, 2.5D depth) =====
-      '<g class="psw-crow-wing-far" fill="currentColor" opacity="0.45">' +
-      // primary feathers (swept back, angular anime style)
-      '<path d="M72 58 C60 42 48 26 36 14 C42 22 50 34 58 44 C62 50 68 56 72 58 Z"/>' +
-      '<path d="M72 58 C64 40 56 22 48 8 C54 18 62 32 68 44 C70 50 72 54 72 58 Z"/>' +
-      // coverts (smaller feathers above primaries)
-      '<path d="M74 56 C66 44 58 32 52 20 C58 28 66 40 72 50 Z"/>' +
-      // wingtip streamers (long, thin, anime flair)
-      '<path d="M36 14 C30 8 24 4 18 2 C26 4 32 10 36 14 Z"/>' +
-      '<path d="M48 8 C42 2 36 -2 30 -4 C38 -2 44 4 48 8 Z"/>' +
+      // ===== FAR WING (behind body, separated feather bars, 2.5D depth) =====
+      '<g class="psw-crow-wing-far" fill="currentColor" opacity="0.5">' +
+      // distinct separated feather bars (gaps between = the fan look)
+      '<path d="M78 74 L52 44 L60 40 L84 72 Z"/>' +
+      '<path d="M80 76 L48 56 L56 52 L84 74 Z" opacity="0.9"/>' +
+      '<path d="M82 78 L46 68 L54 64 L84 76 Z" opacity="0.8"/>' +
+      // wingtip spikes
+      '<path d="M52 44 L38 26 L44 30 L58 44 Z" opacity="0.65"/>' +
+      '<path d="M48 56 L32 42 L38 44 L52 56 Z" opacity="0.55"/>' +
       '</g>' +
 
-      // ===== TAIL FEATHERS (layered, streaming back) =====
+      // ===== TAIL (distinct long pointed feathers streaming back-down) =====
       '<g fill="currentColor">' +
-      // outer tail (widest, darkest)
-      '<path d="M28 72 C18 68 8 70 2 76 C8 78 18 78 28 76 Z" opacity="0.7"/>' +
-      // mid tail
-      '<path d="M30 74 C20 74 12 78 8 84 C14 84 22 82 30 80 Z" opacity="0.8"/>' +
-      // inner tail (closest to body)
-      '<path d="M32 76 C24 78 18 84 16 90 C22 88 28 84 32 80 Z" opacity="0.9"/>' +
-      // tail tip accent (sharp point)
-      '<path d="M2 76 C0 78 0 82 2 84 C4 82 4 78 2 76 Z" opacity="0.5"/>' +
+      '<path d="M34 88 L8 84 L10 90 L34 92 Z"/>' +
+      '<path d="M34 92 L4 94 L8 100 L34 96 Z" opacity="0.9"/>' +
+      '<path d="M34 96 L10 108 L16 112 L34 100 Z" opacity="0.8"/>' +
+      '<path d="M10 108 L2 120 L12 116 Z" opacity="0.6"/>' +
       '</g>' +
 
-      // ===== BODY (sleek, angular anime raven) =====
+      // ===== BODY (stocky raven torso — tighter, not a blob) =====
       '<g fill="currentColor">' +
-      // main body (elongated, tapered)
-      '<path d="M30 68 C38 58 52 50 70 48 C88 46 104 50 116 56 C124 60 128 64 128 68 C128 72 124 76 116 80 C104 86 88 88 70 86 C52 84 38 78 30 72 Z"/>' +
-      // chest/belly (lighter shade for 2.5D volume)
-      '<path d="M42 72 C50 66 64 62 80 62 C92 62 102 66 108 70 C108 74 102 78 92 80 C78 82 60 80 48 76 Z" opacity="0.85"/>' +
-      // back highlight (subtle ridge)
-      '<path d="M50 56 C60 50 76 46 92 48 C82 50 68 54 56 58 Z" opacity="0.3"/>' +
+      // main body (oval-ish but with a defined back and belly line)
+      '<path d="M38 84 C48 74 66 68 86 68 C104 68 116 74 122 82 C124 88 120 94 112 98 C100 104 82 106 64 102 C50 98 40 92 38 88 Z"/>' +
+      // belly shading (subtle, for 2.5D volume)
+      '<path d="M52 90 C64 82 80 78 96 80 C106 82 112 86 110 92 C104 96 92 98 78 96 C66 94 56 92 52 90 Z" opacity="0.85"/>' +
+      // back ridge
+      '<path d="M56 74 C68 68 84 66 98 68 C86 70 72 74 60 78 Z" opacity="0.3"/>' +
+      // legs (small, tucked)
+      '<path d="M84 102 L82 112 L86 110 L88 102 Z" opacity="0.7"/>' +
+      '<path d="M96 100 L96 110 L100 108 L99 100 Z" opacity="0.6"/>' +
       '</g>' +
 
-      // ===== HEAD (angular, anime proportions — slightly larger than realistic) =====
+      // ===== HEAD (large stocky head with crest ruffles) =====
       '<g fill="currentColor">' +
-      // skull (rounded but with angular cheek)
-      '<path d="M118 56 C124 50 132 48 140 50 C148 52 152 58 150 64 C148 70 142 74 134 74 C126 74 120 70 118 64 Z"/>' +
-      // cheek/jaw (angular anime jawline)
-      '<path d="M134 74 C138 76 142 78 144 80 C140 80 136 78 132 76 Z"/>' +
-      // neck connection
-      '<path d="M116 58 C118 62 120 66 122 70 C120 66 118 62 116 58 Z" opacity="0.6"/>' +
+      // skull (chunky round head)
+      '<path d="M120 72 C124 64 132 60 142 60 C152 60 158 66 158 74 C158 82 152 88 142 90 C132 92 124 88 120 80 Z"/>' +
+      // crest ruffles (spiky — anime flair)
+      '<path d="M130 62 L126 50 L132 58 Z"/>' +
+      '<path d="M138 60 L136 46 L142 56 Z"/>' +
+      '<path d="M146 60 L148 48 L150 60 Z"/>' +
+      // jaw
+      '<path d="M142 90 C146 92 150 94 152 98 C148 98 144 96 140 92 Z"/>' +
+      // neck
+      '<path d="M120 76 C118 80 116 86 116 92 C118 86 120 80 122 76 Z" opacity="0.6"/>' +
       '</g>' +
 
-      // ===== BEAK (sharp, hooked — anime raven) =====
+      // ===== BEAK (sharp hooked raven beak) =====
       '<g fill="currentColor">' +
-      // upper beak (long, pointed, slight hook)
-      '<path d="M148 58 L172 62 L176 64 L172 66 L150 64 C148 62 148 60 148 58 Z"/>' +
+      // upper beak (long, pointed, hooked)
+      '<path d="M156 70 L182 76 L186 80 L180 82 L158 80 C156 78 156 74 156 70 Z"/>' +
       // beak hook (tip curves down)
-      '<path d="M172 62 L178 64 L180 68 L176 66 L172 64 Z"/>' +
-      // lower beak (shorter)
-      '<path d="M150 66 L168 68 L170 70 L152 70 C150 70 148 68 150 66 Z" opacity="0.8"/>' +
-      // beak line (mouth split)
-      '<path d="M148 62 L172 64 L172 65 L148 63 Z" opacity="0.3"/>' +
+      '<path d="M182 76 L188 80 L190 86 L184 82 L180 78 Z"/>' +
+      // lower beak
+      '<path d="M158 82 L178 86 L180 90 L160 88 C158 88 156 86 158 82 Z" opacity="0.8"/>' +
+      // mouth line
+      '<path d="M156 76 L182 78 L182 80 L156 78 Z" opacity="0.3"/>' +
       '</g>' +
 
-      // ===== NEAR WING (in front, larger, most detailed — main flap) =====
+      // ===== NEAR WING (in front, distinct separated feather bars — THE fan look) =====
       '<g class="psw-crow-wing-near" fill="currentColor">' +
-      // primary feathers (long, angular, swept back — anime style)
-      '<path d="M82 52 C72 36 62 20 50 6 C56 16 66 30 74 42 C78 48 80 50 82 52 Z"/>' +
-      '<path d="M82 52 C74 34 68 18 60 4 C66 14 74 28 80 42 C82 48 82 50 82 52 Z" opacity="0.9"/>' +
-      '<path d="M84 52 C78 32 74 14 68 0 C74 12 80 26 84 40 Z" opacity="0.8"/>' +
-      // secondaries (medium feathers)
-      '<path d="M84 54 C78 40 74 26 70 14 C76 24 82 38 86 50 Z" opacity="0.85"/>' +
-      '<path d="M86 54 C82 38 80 24 78 12 C82 22 86 36 88 50 Z" opacity="0.7"/>' +
-      // coverts (small feathers at wing base)
-      '<path d="M86 54 C84 46 82 38 82 30 C84 38 86 46 88 52 Z" opacity="0.6"/>' +
-      // wingtip streamers (long, thin, dramatic anime flair)
-      '<path d="M50 6 C44 0 38 -6 32 -10 C40 -6 46 0 50 6 Z" opacity="0.5"/>' +
-      '<path d="M60 4 C54 -4 50 -10 46 -16 C52 -10 56 -4 60 4 Z" opacity="0.4"/>' +
-      '<path d="M68 0 C64 -8 62 -14 60 -20 C64 -14 66 -8 68 0 Z" opacity="0.3"/>' +
+      // wing base (shoulder plate)
+      '<path d="M86 74 C96 58 114 50 132 50 C124 58 114 68 110 78 C104 82 92 82 86 74 Z"/>' +
+      // ===== 6 distinct separated primary feather bars (radiating up-left) =====
+      '<path d="M88 74 L54 28 L62 24 L94 70 Z"/>' +
+      '<path d="M90 76 L48 40 L56 36 L94 72 Z" opacity="0.95"/>' +
+      '<path d="M92 78 L46 52 L54 48 L94 74 Z" opacity="0.9"/>' +
+      '<path d="M94 80 L50 62 L58 58 L96 76 Z" opacity="0.85"/>' +
+      '<path d="M96 82 L58 70 L64 68 L98 78 Z" opacity="0.8"/>' +
+      '<path d="M98 84 L66 78 L70 76 L100 80 Z" opacity="0.75"/>' +
+      // ===== wingtip spikes (long thin, beyond the bars) =====
+      '<path d="M54 28 L38 8 L44 12 L60 28 Z" opacity="0.7"/>' +
+      '<path d="M48 40 L30 24 L36 28 L54 40 Z" opacity="0.6"/>' +
+      '<path d="M46 52 L26 40 L32 42 L50 52 Z" opacity="0.5"/>' +
+      // ===== secondary feathers (shorter, lower, separated) =====
+      '<path d="M98 84 L82 94 L88 98 L102 86 Z" opacity="0.7"/>' +
+      '<path d="M100 84 L90 98 L96 102 L104 86 Z" opacity="0.6"/>' +
       '</g>' +
 
-      // ===== SHARINGAN EYE (red, anime-style with tomoe) =====
+      // ===== SHARINGAN EYE (red, anime-style with tomoe — kept detailed) =====
       '<g>' +
       // eye white (small, fierce)
-      '<ellipse cx="140" cy="58" rx="4.5" ry="3.5" fill="#1a0000"/>' +
+      '<ellipse cx="146" cy="74" rx="5" ry="4" fill="#1a0000"/>' +
       // iris (red)
-      '<circle cx="141" cy="58" r="3" fill="#ff1e1e"/>' +
+      '<circle cx="147" cy="74" r="3.4" fill="#ff1e1e"/>' +
       // iris ring (darker red)
-      '<circle cx="141" cy="58" r="3" fill="none" stroke="#cc0000" stroke-width="0.5"/>' +
+      '<circle cx="147" cy="74" r="3.4" fill="none" stroke="#cc0000" stroke-width="0.5"/>' +
       // pupil (black)
-      '<circle cx="141" cy="58" r="1.2" fill="#0a0000"/>' +
+      '<circle cx="147" cy="74" r="1.4" fill="#0a0000"/>' +
       // tomoe (3 comma-shaped marks — Sharingan)
-      '<path d="M141 55.5 C142 54.5 143 55 142.5 56 C142 55.5 141.5 55.5 141 55.5 Z" fill="#0a0000"/>' +
-      '<path d="M138.8 59.5 C138 60.5 138.5 61.5 139.5 61 C139 60.5 139 60 138.8 59.5 Z" fill="#0a0000"/>' +
-      '<path d="M143.2 59.5 C144 60.5 143.5 61.5 142.5 61 C143 60.5 143 60 143.2 59.5 Z" fill="#0a0000"/>' +
+      '<path d="M147 71 C148.5 70 150 70.5 149.5 71.5 C149 71 148 71 147 71 Z" fill="#0a0000"/>' +
+      '<path d="M144.5 75.5 C143.5 76.5 144 78 145 77.5 C144.5 77 144.5 76 144.5 75.5 Z" fill="#0a0000"/>' +
+      '<path d="M149.5 75.5 C150.5 76.5 150 78 149 77.5 C149.5 77 149.5 76 149.5 75.5 Z" fill="#0a0000"/>' +
       // eye glow (subtle red aura)
-      '<circle cx="141" cy="58" r="5" fill="none" stroke="#ff1e1e" stroke-width="0.3" opacity="0.4"/>' +
+      '<circle cx="147" cy="74" r="5.5" fill="none" stroke="#ff1e1e" stroke-width="0.3" opacity="0.4"/>' +
       '</g>' +
 
       // ===== FLOATING FEATHERS (trailing particles, 2.5D depth) =====
       '<g class="psw-crow-feathers">' +
       // feather 1 (far, small, high)
-      '<path class="psw-crow-feather" d="M20 20 C18 16 14 14 12 16 C14 18 16 20 20 20 Z" fill="currentColor" opacity="0.3"/>' +
+      '<path class="psw-crow-feather" d="M20 24 C18 20 14 18 12 20 C14 22 16 24 20 24 Z" fill="currentColor" opacity="0.3"/>' +
       // feather 2 (mid, medium)
-      '<path class="psw-crow-feather psw-crow-feather-2" d="M12 90 C10 86 6 84 4 86 C6 88 8 90 12 90 Z" fill="currentColor" opacity="0.25"/>' +
+      '<path class="psw-crow-feather psw-crow-feather-2" d="M12 104 C10 100 6 98 4 100 C6 102 8 104 12 104 Z" fill="currentColor" opacity="0.25"/>' +
       // feather 3 (near, small, low)
-      '<path class="psw-crow-feather psw-crow-feather-3" d="M28 110 C26 108 24 106 22 108 C24 110 26 110 28 110 Z" fill="currentColor" opacity="0.2"/>' +
+      '<path class="psw-crow-feather psw-crow-feather-3" d="M28 124 C26 122 24 120 22 122 C24 124 26 124 28 124 Z" fill="currentColor" opacity="0.2"/>' +
       // feather 4 (far, tiny, upper right)
-      '<path class="psw-crow-feather psw-crow-feather-4" d="M160 16 C158 14 156 12 154 14 C156 16 158 16 160 16 Z" fill="currentColor" opacity="0.2"/>' +
+      '<path class="psw-crow-feather psw-crow-feather-4" d="M164 18 C162 16 160 14 158 16 C160 18 162 18 164 18 Z" fill="currentColor" opacity="0.2"/>' +
       '</g>' +
 
       '</svg>';
@@ -672,7 +677,7 @@
         c.setAttribute('aria-hidden', 'true');
 
         const w = layer.sizeMin + Math.random() * (layer.sizeMax - layer.sizeMin);
-        const h = w * 0.8;  // 200:160 aspect ratio
+        const h = w * 0.85;  // 200:170 aspect ratio
         const top = layer.topMin + Math.random() * (layer.topMax - layer.topMin);
         const baseDur = 10 + Math.random() * 10;
         const dur = baseDur * layer.speedMult;
