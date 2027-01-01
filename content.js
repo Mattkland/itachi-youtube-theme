@@ -1185,8 +1185,8 @@
   // icon get hot pink (#ff2e92) with a dark text-shadow outline so
   // they pop against any wallpaper. The magnifier is a sprite /
   // background-image node inside shadow roots, so we pin it inline.
-  const SEARCH_INK = '#ff2e92';
-  const SEARCH_OUTLINE = '0 0 3px rgba(0,0,0,0.85), 1px 1px 2px rgba(0,0,0,0.7)';
+  const SEARCH_INK = '#000000';
+  const SEARCH_OUTLINE = '0 0 3px rgba(255,255,255,0.7), 1px 1px 2px rgba(255,255,255,0.5)';
 
   function isSearchIconEl(el) {
     const tag = (el.tagName || '').toLowerCase();
