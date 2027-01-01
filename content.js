@@ -17,7 +17,7 @@
   // far more reliable than a 750 KB base64 data-uri.
   const ART_URL = chrome.runtime.getURL('keyart.jpg');
   const PINK = '#ff5a5a'; // (legacy name) now the red accent over the key art
-  const VERSION = 'itachi-recolor'; // v54: text-based name detection (no leaf requirement) + simple tag/class title guard
+  const VERSION = 'itachi-v68-optimized'; // v68: CPU optimization - change detection, adaptive intervals, patched-element cache
 
   let link = null;
   let decor = null;
@@ -25,6 +25,13 @@
   // v36: Brave's cozy "ambient mode" — our own version that works on
   // every browser. 'off' | 'soft' | 'medium' | 'strong' (default off).
   let ambientDim = 'off';
+
+  // v68: change-detection + adaptive interval state
+  let lastDomFingerprint = '';
+  let idleTicks = 0;
+  const ADAPTIVE_BASE = 2000;
+  const ADAPTIVE_MAX = 8000;
+  let currentInterval = ADAPTIVE_BASE;
 
   // ---------------- css injection ---------------------------------
   function injectCss() {
@@ -179,6 +186,10 @@
     }
   }
 
+  // v68: cache of already-patched elements — skip getComputedStyle
+  // on elements we've already opened (saves hundreds of style reads)
+  const patchedEls = new WeakSet();
+
   function clearWatchDark() {
     const root = document.querySelector('ytd-watch-flexy');
     if (!root) return 0;
@@ -189,6 +200,11 @@
       if (isThemedControl(el)) return; // v32: keep themed pills (subscribe/Ask AI)
       if (/umbnail/i.test(classNameStr(el))) return; // thumbnail host keeps its own art
       if (el.closest('ytd-video-player-renderer, #movie_player, ytd-player')) return;
+      // v68: fast-path — skip if already patched and still transparent
+      if (patchedEls.has(el)) {
+        const inline = el.style ? el.style.getPropertyValue('background-color') : '';
+        if (inline === 'transparent') return;
+      }
       const cs = getComputedStyle(el);
       const img = (cs.backgroundImage || 'none').trim();
       if (img !== 'none' && /url\(/.test(img)) return; // drawn art, not a panel
@@ -214,6 +230,7 @@
         el.setAttribute('style', cur + add);
       }
       opened++;
+      patchedEls.add(el); // v68: cache for fast-path next tick
     };
     walkAll(root, openEl);
     if (opened) console.log('[PSW] watch page: opened ' + opened + ' dark panel(s) to the key art ✓');
@@ -299,6 +316,11 @@
     let opened = 0;
     const openBand = (el) => {
       if (el.id === DECOR_ID) return;
+      // v68: fast-path — skip elements already patched and still transparent
+      if (patchedEls.has(el)) {
+        const inline = el.style ? el.style.getPropertyValue('background-color') : '';
+        if (inline === 'transparent') return;
+      }
       const tag = el.tagName;
       // v30: the <video>/<canvas> element itself can be the dark
       // square — the real frame is painted inside it (letterbox),
@@ -376,6 +398,7 @@
           el.setAttribute('style', cur + add);
         }
         opened++;
+        patchedEls.add(el); // v68: cache for fast-path next tick
       }
       // v29: a dark rim border also gets opened (the video is safe —
       // it paints its own pixels on top of the frame)
@@ -2059,37 +2082,64 @@
 
   const markWatchDirty = () => { watchDirty = true; };
 
+  // v68: cheap DOM fingerprint — skip expensive walks when nothing changed
+  function domFingerprint() {
+    const el = document.body;
+    if (!el) return '';
+    const count = el.getElementsByTagName('*').length;
+    const hasFlexy = !!document.querySelector('ytd-watch-flexy');
+    const hasGuide = !!document.getElementById('guide');
+    const hasVideo = !!document.querySelector('video');
+    const app = document.querySelector('ytd-app');
+    const appCls = app ? (app.className || '').length : 0;
+    return count + '|' + hasFlexy + hasGuide + hasVideo + '|' + appCls;
+  }
+
   function startWatchNet() {
     if (watchNetTimer) return;
-    watchNetTimer = setInterval(() => {
+    let tickCount = 0;
+    const doTick = () => {
       if (!document.body) return;
-      // cheap (~6 elements) and runs every tick whether or not a
-      // mutation was seen: YouTube can re-paint the shells dark with
-      // a pure style rewrite that no observer reports — so we simply
-      // keep the key art painted on top of them.
+      tickCount++;
+      const fp = domFingerprint();
+      const changed = (fp !== lastDomFingerprint);
+
+      // paintShells is cheap (~6 elements) — always run
       paintShells();
-      // layout-agnostic sweep: catches dark cards on watch builds
-      // where the classic selectors (or <ytd-watch-flexy> itself)
-      // don't exist. Cheap: rect-filter first, computed style only
-      // on band-shaped candidates.
-      if (onWatchPage()) huntDarkBands();
-      // the dock appears on ANY page (home feed included) — no gate
-      themeMiniplayer();
-      // v43: the subscriptions rail is on every page too — re-pin
-      // its text inline (idempotent, cheap: a few dozen nodes).
-      pinGuide();
-      // v28: run the flexy-scoped net EVERY tick, not only when a
-      // mutation observer fired. The 2026 dark box fades in from
-      // INSIDE a shadow root — no light-DOM observer (head, root,
-      // app, body) can see those writes, so a dirty flag gated on
-      // them never lit up and the net never re-ran. The walk is
-      // filtered before any getComputedStyle, so the idle cost is
-      // small, and this is what finally chases the late fade-in.
-      if (document.querySelector('ytd-watch-flexy')) clearWatchDark();
-      // v40: sidebar names/header hydrate late — re-pin the panel inline
-      // every tick (idempotent, so an idle cost of a few hundred nodes).
-      if (document.querySelector('ytd-watch-flexy')) pinkifyWatchSidebar();
-    }, 2000);
+
+      // v68: only run expensive full-page walks when DOM changed
+      // OR every 5th tick as a safety net (catches slow fades)
+      if (changed || tickCount % 5 === 0) {
+        if (onWatchPage()) huntDarkBands();
+        if (document.querySelector('ytd-watch-flexy')) clearWatchDark();
+        if (document.querySelector('ytd-watch-flexy')) pinkifyWatchSidebar();
+      }
+
+      // pinGuide + themeMiniplayer are cheaper — every other tick
+      if (changed || tickCount % 2 === 0) {
+        themeMiniplayer();
+        pinGuide();
+      }
+
+      // v68: adaptive interval — back off when idle, snap back on change
+      if (changed) {
+        idleTicks = 0;
+        if (currentInterval !== ADAPTIVE_BASE) {
+          currentInterval = ADAPTIVE_BASE;
+          clearInterval(watchNetTimer);
+          watchNetTimer = setInterval(doTick, currentInterval);
+        }
+      } else {
+        idleTicks++;
+        if (idleTicks > 3 && currentInterval < ADAPTIVE_MAX) {
+          currentInterval = Math.min(ADAPTIVE_MAX, currentInterval * 1.5);
+          clearInterval(watchNetTimer);
+          watchNetTimer = setInterval(doTick, currentInterval);
+        }
+      }
+      lastDomFingerprint = fp;
+    };
+    watchNetTimer = setInterval(doTick, ADAPTIVE_BASE);
     if (document.head && !headObserver) {
       headObserver = new MutationObserver(markWatchDirty);
       headObserver.observe(document.head, { childList: true, subtree: true, attributes: true, characterData: true });
@@ -2145,9 +2195,13 @@
     const retheme = () => { pinkifyFeed(); pinkifyWatchTitle(); pinkifyWatchSidebar(); blueifyComments(); clearWatchDark(); themeMiniplayer(); themeTopbarButtons(); paintMicButton(); pinkifyHamburger(); paintSubscribeRow(); pinGuide(); };
     retheme();
     let timer = null;
-    feedObserver = new MutationObserver(() => {
+    let mutationBatch = 0;
+    // v68: longer debounce (800ms vs 400ms) + adaptive wait for big batches
+    feedObserver = new MutationObserver((muts) => {
+      mutationBatch += muts.length;
       if (timer) return;
-      timer = setTimeout(() => { timer = null; retheme(); }, 400);
+      const wait = mutationBatch > 50 ? 1200 : 800;
+      timer = setTimeout(() => { timer = null; mutationBatch = 0; retheme(); }, wait);
     });
     feedObserver.observe(document.body, { childList: true, subtree: true });
     startWatchStyleGuard();
