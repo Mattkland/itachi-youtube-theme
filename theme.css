@@ -162,7 +162,14 @@ yt-text-input textarea:focus {
 ytd-searchbox input::placeholder,
 yt-searchbox input::placeholder,
 yt-text-input input::placeholder,
-.search-input::placeholder {
+.search-input::placeholder,
+ytd-searchbox textarea::placeholder,
+.ytSearchboxComponentInput::placeholder,
+.ytSearchboxComponentInputTextArea::placeholder,
+
+yt-searchbox textarea::placeholder,
+yt-text-input textarea::placeholder,
+.search-input textarea::placeholder {
   color: #000000 !important;
   text-shadow: 0 0 3px rgba(255,255,255,0.7), 1px 1px 2px rgba(255,255,255,0.5) !important;
   opacity: 1 !important;
